@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MPI Biologi – Interaksi dan Komponen dalam Ekosistem</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#0f172a;font-family:system-ui,-apple-system,sans-serif;color:#12263a}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button:focus-visible,textarea:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center center;background:#eef3f8;overflow:hidden}
+#hdr{position:absolute;left:0;top:0;width:1280px;height:64px;background:#0b3d2e;color:#fff;display:flex;align-items:center;gap:20px;padding:0 24px}
+#hdr h1{flex:1;font-size:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prog{display:flex;align-items:center;gap:10px;width:360px;font-size:16px;font-weight:700}
+.prog span:first-child{white-space:nowrap}
+.bar{flex:1;height:14px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#facc15;border-radius:99px;transition:width .4s}
+#main{position:absolute;left:0;top:64px;width:1280px;height:592px;padding:16px 24px;overflow:hidden}
+#ftr{position:absolute;left:0;bottom:0;width:1280px;height:64px;background:#fff;border-top:2px solid #cbd5e1;display:flex;align-items:center;gap:20px;padding:0 24px}
+#guide{flex:1;font-size:15px;line-height:1.3;color:#334155}
+#guide b{color:#0b3d2e}
+#stage.cover #hdr,#stage.cover #ftr{display:none}
+#stage.cover #main{top:0;height:720px;padding:0}
+.btn{min-height:44px;padding:0 20px;border-radius:10px;border:2px solid transparent;font-weight:700;font-size:17px}
+.btn.primary{background:#0b6e4f;color:#fff;border-color:#0b6e4f}
+.btn.ghost{background:#fff;color:#0b3d2e;border-color:#0b6e4f}
+.btn.light{background:#fff;color:#0b3d2e}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.cols{display:flex;gap:18px;height:100%}
+.col{display:flex;flex-direction:column;gap:12px;min-height:0}
+.card{background:#fff;border:2px solid #cbd5e1;border-radius:14px;padding:12px 16px;font-size:16.5px;line-height:1.45}
+.card h3{font-size:18px;color:#0b3d2e;margin-bottom:6px}
+.card p+p{margin-top:6px}
+.card ul{padding-left:20px}
+.card li{margin:2px 0}
+.fb{padding:10px 14px;border-radius:10px;font-size:16px;line-height:1.42;border-left:7px solid;animation:fi .25s}
+@keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.fb.ok{background:#dcfce7;border-color:#166534;color:#14532d}
+.fb.no{background:#fee2e2;border-color:#b91c1c;color:#7f1d1d}
+.fb.info{background:#e0f2fe;border-color:#0369a1;color:#0c4a6e}
+.mini{margin-top:6px;display:inline-block;min-height:38px;padding:0 14px;border-radius:8px;border:2px solid currentColor;background:#fff;font-weight:700;font-size:15px}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:14px;font-weight:700;margin-left:6px}
+.tag.biotik{background:#dcfce7;color:#14532d;border:1.5px solid #166534}
+.tag.abiotik{background:#dbeafe;color:#1e3a8a;border:1.5px solid #1e40af}
+.hd{font-size:18px;font-weight:800;color:#0b3d2e;display:flex;justify-content:space-between;align-items:center}
+.hd small{font-size:15px;font-weight:700;color:#475569}
+/* cover */
+.cv{width:1280px;height:720px;background:linear-gradient(135deg,#052e22 0%,#0b6e4f 55%,#1d4ed8 130%);color:#fff;position:relative;display:flex;align-items:center;padding:0 80px}
+.cv .txt{width:640px;z-index:2}
+.cv .k{font-size:20px;letter-spacing:.5px;font-weight:700;color:#fde68a;margin-bottom:14px}
+.cv h1{font-size:56px;line-height:1.1;margin-bottom:22px}
+.cv .chips{display:flex;gap:12px;margin-bottom:20px}
+.cv .chips span{background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.6);border-radius:99px;padding:6px 18px;font-size:20px;font-weight:700}
+.cv .dev{font-size:20px;margin-bottom:34px}
+.cv .go{min-height:62px;padding:0 40px;font-size:24px;border-radius:14px;background:#facc15;color:#2b2100;border:0;font-weight:800}
+.venn{position:absolute;right:70px;top:150px;width:470px;height:380px}
+.vc{position:absolute;width:290px;height:290px;border-radius:50%;display:flex;align-items:center;font-weight:800;font-size:20px;text-align:center;line-height:1.3}
+.vc.a{left:0;top:40px;background:rgba(74,222,128,.35);border:3px solid #86efac;padding:0 150px 0 30px}
+.vc.b{right:0;top:40px;background:rgba(96,165,250,.35);border:3px solid #93c5fd;padding:0 30px 0 150px}
+.vm{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin-top:40px;background:#fff;color:#064e3b;border-radius:14px;padding:8px 12px;font-weight:800;font-size:19px;text-align:center;z-index:2}
+.vt{position:absolute;left:0;right:0;top:0;text-align:center;font-size:18px;color:#fde68a;font-weight:700}
+/* menu */
+.mgrid{display:flex;gap:16px;height:440px}
+.mcard{flex:1;border-radius:16px;background:#fff;border:3px solid var(--c);padding:18px 16px;text-align:left;display:flex;flex-direction:column;gap:10px}
+.mcard span{display:block}
+.mcard .no{width:46px;height:46px;border-radius:50%;background:var(--c);color:#fff;font-size:24px;font-weight:800;text-align:center;line-height:46px}
+.mcard .mt{font-size:22px;font-weight:800;color:#12263a}
+.mcard .md{font-size:16px;line-height:1.4;color:#334155;flex:1}
+.ms{font-size:15px;font-weight:800;padding:3px 10px;border-radius:99px;align-self:flex-start;width:fit-content}
+.ms.s0{background:#e2e8f0;color:#334155}.ms.s1{background:#fef3c7;color:#78350f}.ms.s2{background:#dcfce7;color:#14532d}
+.mb{height:10px;border-radius:99px;background:#e2e8f0;overflow:hidden}
+.mb i{display:block;height:100%;background:var(--c)}
+.mcard .mc{font-size:14.5px;color:#475569;font-weight:700}
+.mcard .mgo{background:var(--c);color:#fff;border-radius:10px;text-align:center;padding:10px;font-weight:800;font-size:17px}
+/* tujuan flow */
+.flow{display:flex;align-items:stretch;gap:8px}
+.fn{flex:1;background:#fff;border:2px solid #0369a1;border-radius:12px;padding:10px 8px;text-align:center;font-weight:700;font-size:15.5px;min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.fn.dn{background:#dcfce7;border-color:#166534}
+.fn b{width:30px;height:30px;border-radius:50%;background:#0369a1;color:#fff;line-height:30px;font-size:16px}
+.fn.dn b{background:#166534}
+.arr{align-self:center;font-size:22px;color:#0369a1;font-weight:800}
+/* scene */
+.scene{position:relative;height:270px;border-radius:14px;overflow:hidden;border:2px solid #94a3b8;background:linear-gradient(#bae6fd 0,#e0f2fe 58%,#86c06c 58%,#5a9a3c 100%)}
+.pond{position:absolute;left:395px;top:178px;width:190px;height:84px;border-radius:50%;background:radial-gradient(#38bdf8,#0ea5e9);opacity:.9}
+.sunc{position:absolute;left:8px;top:2px;width:86px;height:86px;border-radius:50%;background:#fde68a;opacity:.85}
+.chip{position:absolute;width:98px;min-height:62px;border-radius:12px;background:#fff;border:2px solid #475569;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;font-size:14px;font-weight:700;line-height:1.15;text-align:center}
+.chip b{font-size:24px;line-height:1.1}
+.chip.sel{border-color:#1d4ed8;box-shadow:0 0 0 4px #bfdbfe}
+.tick{position:absolute;right:-6px;top:-8px;background:#166534;color:#fff;border-radius:99px;font-size:12px;padding:1px 6px;font-style:normal}
+.info{background:#fff;border:2px solid #cbd5e1;border-radius:12px;padding:10px 14px;font-size:16px;line-height:1.4;min-height:100px}
+.info.idle{color:#475569;display:flex;align-items:center}
+.info .ih{margin-bottom:4px;font-size:17px}
+/* rows */
+.row{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;background:#f8fafc;border:2px solid #e2e8f0;min-height:54px}
+.row.solved{background:#f0fdf4;border-color:#86efac}
+.row .nm{flex:1;font-size:16.5px;font-weight:700;line-height:1.2}
+.row .nm small{display:block;font-weight:500;font-size:14px;color:#475569;margin-top:2px}
+.opt{min-width:84px;min-height:44px;padding:0 8px;border-radius:9px;border:2px solid #64748b;background:#fff;font-weight:700;font-size:15px}
+.opt.good{background:#166534;border-color:#166534;color:#fff}
+.opt.bad{background:#fee2e2;border-color:#b91c1c;color:#7f1d1d;text-decoration:line-through}
+.opt:disabled:not(.good){opacity:.5;cursor:default}
+/* chain */
+.chain{display:flex;align-items:center;gap:4px}
+.cn{flex:1;min-height:86px;border-radius:12px;background:#fff;border:2px solid #475569;text-align:center;padding:6px 2px;font-size:14.5px;font-weight:700;line-height:1.2}
+.cn b{display:block;font-size:26px}
+.cn small{display:block;font-weight:700;color:#0b6e4f;font-size:13px;margin-top:2px}
+.cn.sel{border-color:#1d4ed8;box-shadow:0 0 0 4px #bfdbfe}
+.ca{font-size:20px;font-weight:800;color:#0369a1}
+.pen{margin-top:10px;width:100%;min-height:52px;border-radius:12px;background:#fff;border:2px dashed #78350f;font-weight:700;font-size:15.5px;padding:6px}
+.pen.sel{border-color:#1d4ed8;box-shadow:0 0 0 4px #bfdbfe}
+/* m3 */
+.chs{display:flex;flex-wrap:wrap;gap:8px}
+.cs{min-height:44px;padding:0 14px;border-radius:99px;border:2px solid #0369a1;background:#fff;font-weight:700;font-size:15.5px}
+.cs.sel{background:#0369a1;color:#fff}
+.effs{display:flex;gap:26px;margin:6px 0 8px}
+.ef{display:flex;align-items:center;gap:10px;font-size:14.5px;line-height:1.25;font-weight:600}
+.eff{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;color:#fff}
+.eff.p{background:#166534}.eff.n{background:#b91c1c}.eff.z{background:#475569}
+.m3c,.m3e{display:flex;flex-direction:column;gap:8px}
+.mt3,.ex{width:100%;border-radius:10px;border:2px solid #64748b;background:#fff;font-weight:700;text-align:left;padding:6px 12px;min-height:60px;font-size:15.5px;line-height:1.3}
+.mt3{font-size:17px}
+.mt3.sel{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+.ex small{display:block;color:#14532d;font-size:14px}
+.mt3.matched,.ex.matched{background:#dcfce7;border-color:#166534;color:#14532d}
+.mt3:disabled,.ex:disabled{opacity:1;cursor:default}
+/* m4 */
+.pyr{display:block;margin:0 auto 6px;height:46px;border-radius:8px;border:3px solid transparent;color:#fff;font-weight:700;font-size:15.5px;display:flex;align-items:center;justify-content:center;gap:10px}
+.pyr small{font-size:14px;font-weight:600;opacity:.95}
+.pyr.sel{border-color:#facc15}
+.ord{display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:10px;border:2px solid #cbd5e1;background:#fff;min-height:52px}
+.ord .no{width:30px;height:30px;border-radius:50%;background:#0369a1;color:#fff;text-align:center;line-height:30px;font-weight:800}
+.ord .lb{flex:1;font-size:17px;font-weight:700}
+.ord.good{background:#dcfce7;border-color:#166534}
+.ord.bad{background:#fee2e2;border-color:#b91c1c}
+.mv{width:46px;height:44px;border-radius:9px;border:2px solid #0369a1;background:#fff;font-size:18px;font-weight:800;color:#0369a1}
+.mv:disabled{opacity:.3}
+/* latihan */
+.vflow{display:flex;align-items:center;gap:6px;margin-top:10px}
+.vb{flex:1;background:#f1f5f9;border:2px solid #94a3b8;border-radius:10px;padding:8px;text-align:center;font-size:15px;font-weight:600;line-height:1.3}
+.vb.alert{background:#fef3c7;border-color:#b45309}
+.va{font-size:20px;font-weight:800;color:#0369a1}
+.qo{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;padding:10px 14px;border-radius:12px;border:2px solid #64748b;background:#fff;font-size:16.5px;line-height:1.35;min-height:54px}
+.qo b{flex:none;width:32px;height:32px;border-radius:50%;background:#0369a1;color:#fff;text-align:center;line-height:32px}
+.qo.last{box-shadow:0 0 0 4px #bfdbfe}
+.qo.bad{background:#fee2e2;border-color:#b91c1c}
+.qo.good{background:#dcfce7;border-color:#166534}
+.qt{width:100%;border-collapse:collapse;margin-top:10px;font-size:15.5px}
+.qt td,.qt th{border:2px solid #94a3b8;padding:6px 10px;text-align:left}
+.qt th{background:#e2e8f0}
+/* refleksi */
+.rr{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;background:#fff;border:2px solid #cbd5e1;min-height:54px}
+.rr .nm{flex:1;font-weight:700;font-size:16.5px}
+.rt{min-height:44px;padding:0 14px;border-radius:9px;border:2px solid #64748b;background:#fff;font-weight:700;font-size:15.5px}
+.rt.p.on{background:#166534;border-color:#166534;color:#fff}
+.rt.u.on{background:#b45309;border-color:#b45309;color:#fff}
+textarea{width:100%;height:92px;border:2px solid #94a3b8;border-radius:10px;padding:8px 10px;font:inherit;font-size:16px;resize:none;user-select:text;-webkit-user-select:text}
+.rk{display:flex;flex-direction:column;gap:8px}
+.rk .it{background:#fff7ed;border:2px solid #fdba74;border-radius:10px;padding:8px 10px;font-size:15.5px;line-height:1.35}
+.rk .it .btn{min-height:40px;font-size:15px;margin-top:6px;padding:0 14px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <header id="hdr">
+    <h1 id="ttl"></h1>
+    <div class="prog" aria-label="Progres pembelajaran"><span id="pct">Progres 0%</span><div class="bar"><i id="barfill"></i></div></div>
+    <button class="btn light" data-a="go" data-to="menu">☰ Menu Utama</button>
+  </header>
+  <main id="main"></main>
+  <footer id="ftr">
+    <button class="btn ghost" id="bk">◀ Kembali</button>
+    <div id="guide"></div>
+    <button class="btn primary" id="nx">Lanjut ▶</button>
+  </footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id);};
+var stage=$('stage'),main=$('main');
+
+/* ================= DATA ================= */
+var SUB=[
+  {id:'m1',n:'Komponen Ekosistem'},
+  {id:'m2',n:'Peran Organisme'},
+  {id:'m3',n:'Interaksi Antarorganisme'},
+  {id:'m4',n:'Aliran Energi'}
+];
+function subName(id){return SUB.filter(function(s){return s.id===id;})[0].n;}
+
+var M1_OBJ=[
+  {id:'matahari',e:'☀️',n:'Cahaya Matahari',k:'abiotik',x:18,y:10,d:'Sumber energi utama ekosistem. Cahaya dipakai produsen untuk fotosintesis; intensitasnya memengaruhi pertumbuhan tumbuhan dan perilaku hewan.'},
+  {id:'udara',e:'🌬️',n:'Udara',k:'abiotik',x:250,y:12,d:'Mengandung oksigen (O₂) untuk respirasi dan karbon dioksida (CO₂) untuk fotosintesis. Juga memengaruhi suhu dan kelembapan.'},
+  {id:'belalang',e:'🦗',n:'Belalang',k:'biotik',x:140,y:106,d:'Makhluk hidup (hewan) yang memakan rumput. Berperan sebagai konsumen tingkat I (herbivora).'},
+  {id:'katak',e:'🐸',n:'Katak',k:'biotik',x:330,y:100,d:'Makhluk hidup (hewan) yang memakan serangga seperti belalang. Berperan sebagai konsumen tingkat II.'},
+  {id:'rumput',e:'🌱',n:'Rumput',k:'biotik',x:14,y:196,d:'Makhluk hidup (tumbuhan) yang membuat makanan sendiri lewat fotosintesis. Berperan sebagai produsen.'},
+  {id:'jamur',e:'🍄',n:'Jamur',k:'biotik',x:126,y:198,d:'Makhluk hidup yang menguraikan sisa organisme mati menjadi zat hara. Berperan sebagai pengurai (dekomposer).'},
+  {id:'tanah',e:'🪨',n:'Tanah & Batuan',k:'abiotik',x:250,y:198,d:'Benda tak hidup yang menyediakan mineral/hara, tempat akar menancap, dan tempat berlindung organisme tanah. pH dan kesuburannya memengaruhi tumbuhan.'},
+  {id:'air',e:'💧',n:'Air Kolam',k:'abiotik',x:441,y:190,d:'Benda tak hidup yang dibutuhkan semua makhluk hidup; menjadi habitat ikan dan katak serta pelarut zat hara.'}
+];
+var M1_IT=[
+  {t:'Suhu udara',a:'abiotik',ref:'udara',hint:'Tanyakan pada dirimu: apakah suhu bernapas, tumbuh, dan berkembang biak?',why:'Suhu adalah faktor fisik lingkungan (tak hidup). Suhu memengaruhi laju metabolisme dan persebaran organisme.'},
+  {t:'Cacing tanah',a:'biotik',ref:'belalang',hint:'Cacing tanah bergerak, makan, dan berkembang biak. Ciri apa yang dimilikinya?',why:'Cacing tanah adalah hewan, yaitu makhluk hidup. Ia menggemburkan tanah dan membantu menguraikan serasah.'},
+  {t:'Intensitas cahaya',a:'abiotik',ref:'matahari',hint:'Cahaya adalah energi, bukan organisme. Apakah energi termasuk makhluk hidup?',why:'Cahaya adalah faktor fisik. Ia menjadi sumber energi bagi fotosintesis, tetapi bukan makhluk hidup.'},
+  {t:'Bakteri pengurai',a:'biotik',ref:'jamur',hint:'Bakteri memang berukuran sangat kecil. Apakah ia termasuk makhluk hidup?',why:'Bakteri adalah mikroorganisme (makhluk hidup) yang berperan sebagai pengurai sisa organisme.'},
+  {t:'Kandungan mineral tanah',a:'abiotik',ref:'tanah',hint:'Mineral adalah zat kimia tanah. Apakah mineral hidup dan berkembang biak?',why:'Mineral adalah benda tak hidup yang diserap akar tumbuhan sebagai unsur hara.'},
+  {t:'Lumut',a:'biotik',ref:'rumput',hint:'Lumut menempel di batu atau pohon dan berfotosintesis. Termasuk hidup atau tak hidup?',why:'Lumut adalah tumbuhan kecil, yaitu makhluk hidup, dan berperan sebagai produsen.'}
+];
+var ROLE=[{k:'pro',l:'Produsen'},{k:'k1',l:'Kons. I'},{k:'k2',l:'Kons. II'},{k:'k3',l:'Kons. III'},{k:'pen',l:'Pengurai'}];
+var ROLEDEF={
+  pro:'<b>Produsen</b>: organisme autotrof yang membuat makanan sendiri (umumnya lewat fotosintesis). Menjadi sumber energi bagi semua konsumen. Contoh: rumput, padi, alga.',
+  k1:'<b>Konsumen I</b>: herbivora yang memakan produsen. Contoh: belalang, wereng, sapi.',
+  k2:'<b>Konsumen II</b>: karnivora atau omnivora yang memakan konsumen I. Contoh: kadal, katak, burung pemakan serangga.',
+  k3:'<b>Konsumen III</b>: pemakan konsumen II, sering menjadi pemangsa puncak. Contoh: elang, ular besar.',
+  pen:'<b>Pengurai (dekomposer)</b>: jamur dan bakteri yang menguraikan sisa organisme dan bangkai menjadi zat anorganik (hara) yang dipakai produsen lagi. Detritivor seperti cacing tanah membantu menghancurkan serasah.'
+};
+var M2_NODE=[
+  {id:'pro',e:'🌱',n:'Rumput',r:'Produsen'},
+  {id:'k1',e:'🦗',n:'Belalang',r:'Konsumen I'},
+  {id:'k2',e:'🦎',n:'Kadal',r:'Konsumen II'},
+  {id:'k3',e:'🦅',n:'Elang',r:'Konsumen III'}
+];
+var M2_IT=[
+  {t:'Padi',c:'tumbuhan di sawah',a:'pro',hint:'Tanyakan: apakah padi membuat makanan sendiri atau memakan organisme lain?',why:'Padi berfotosintesis sehingga membuat makanan sendiri (autotrof). Maka padi adalah produsen.'},
+  {t:'Wereng',c:'memakan daun padi',a:'k1',hint:'Wereng memakan produsen. Tingkat konsumen manakah yang memakan produsen langsung?',why:'Wereng memakan padi (produsen), sehingga menjadi konsumen tingkat I (herbivora).'},
+  {t:'Katak',c:'memakan wereng',a:'k2',hint:'Hitung dari bawah: padi, wereng, lalu katak. Wereng berada di konsumen tingkat berapa?',why:'Katak memakan wereng (konsumen I), sehingga katak adalah konsumen II.'},
+  {t:'Ular sawah',c:'memakan katak',a:'k3',hint:'Ular memakan katak. Katak berada di tingkat konsumen berapa?',why:'Ular memakan katak (konsumen II), sehingga ular adalah konsumen III.'},
+  {t:'Jamur pelapuk',c:'hidup dari sisa batang padi dan bangkai',a:'pen',hint:'Organisme ini mendapat energi dari sisa dan bangkai, bukan dari memangsa hewan hidup.',why:'Jamur pelapuk menguraikan sisa organisme mati menjadi zat anorganik, sehingga ia berperan sebagai pengurai.'}
+];
+var M3_C=[
+  {id:'mut',n:'Mutualisme',e:['+','+'],who:['Organisme A','Organisme B'],def:'Interaksi yang menguntungkan kedua organisme.',rule:'adalah interaksi yang menguntungkan kedua pihak',ex:'Contoh lain: bakteri Rhizobium pada bintil akar kacang-kacangan.'},
+  {id:'kom',n:'Komensalisme',e:['+','0'],who:['Penumpang','Pihak lain'],def:'Satu organisme diuntungkan, sedangkan yang lain tidak untung dan tidak dirugikan.',rule:'terjadi saat satu pihak untung dan pihak lain tidak terpengaruh',ex:'Contoh lain: ikan remora yang menempel pada tubuh hiu.'},
+  {id:'par',n:'Parasitisme',e:['+','-'],who:['Parasit','Inang'],def:'Parasit hidup menumpang dan mengambil makanan dari inang sehingga inang dirugikan, biasanya tanpa langsung mati.',rule:'terjadi saat parasit untung dan inang dirugikan tanpa langsung dibunuh',ex:'Contoh lain: benalu pada pohon, kutu pada anjing.'},
+  {id:'pre',n:'Predasi',e:['+','-'],who:['Predator','Mangsa'],def:'Predator menangkap, membunuh, lalu memakan mangsanya.',rule:'terjadi saat predator menangkap dan membunuh mangsa untuk dimakan',ex:'Contoh lain: singa memangsa zebra.'},
+  {id:'kmp',n:'Kompetisi',e:['-','-'],who:['Pesaing 1','Pesaing 2'],def:'Organisme bersaing memperebutkan sumber daya terbatas (makanan, cahaya, ruang). Umumnya kedua pihak dirugikan.',rule:'terjadi saat organisme memperebutkan sumber daya yang sama',ex:'Contoh lain: ikan lele dan ikan gabus berebut makanan.'}
+];
+var M3_E=[
+  {id:'e4',c:'pre',t:'Elang menangkap dan memakan tikus di sawah.',why:'Elang (predator) membunuh dan memakan tikus (mangsa).'},
+  {id:'e1',c:'mut',t:'Lebah mengisap nektar sekaligus membantu penyerbukan bunga.',why:'Lebah mendapat makanan dan bunga terbantu penyerbukannya, sehingga keduanya untung.'},
+  {id:'e5',c:'kmp',t:'Dua pohon jati berebut cahaya matahari dan unsur hara di lahan yang sama.',why:'Keduanya membutuhkan sumber daya yang sama dan jumlahnya terbatas.'},
+  {id:'e2',c:'kom',t:'Anggrek menempel pada batang pohon mangga untuk mendapat cahaya, tanpa merugikan pohon.',why:'Anggrek untung (tempat dan cahaya), sedangkan pohon mangga tidak dirugikan maupun diuntungkan.'},
+  {id:'e3',c:'par',t:'Cacing pita hidup di usus manusia dan menyerap sari makanan.',why:'Cacing pita untung, manusia (inang) dirugikan, tetapi tidak langsung dibunuh.'}
+];
+var PYR=[
+  {id:'k3',n:'Konsumen III',e:'🐍 Ular',kj:'10',pct:'0,1%',w:150,c:'#7f1d1d',t:'Menerima ±10% dari konsumen II = 10 kJ. Energi yang tersisa sangat sedikit, sehingga rantai makanan jarang lebih dari 4–5 tingkat.'},
+  {id:'k2',n:'Konsumen II',e:'🐸 Katak',kj:'100',pct:'1%',w:250,c:'#b45309',t:'Menerima ±10% dari konsumen I = 100 kJ.'},
+  {id:'k1',n:'Konsumen I',e:'🦗 Belalang',kj:'1.000',pct:'10%',w:350,c:'#4d7c0f',t:'Menerima ±10% dari produsen = 1.000 kJ. Sisanya (±9.000 kJ) hilang sebagai panas, dipakai untuk bergerak dan bernapas, atau tidak termakan.'},
+  {id:'pro',n:'Produsen',e:'🌾 Rumput',kj:'10.000',pct:'100%',w:450,c:'#166534',t:'Menangkap energi cahaya matahari melalui fotosintesis dan menyimpannya sebagai energi kimia. Anggap 10.000 kJ sebagai 100%.'}
+];
+var M4_ITEMS={
+  matahari:'☀️ Matahari (sumber energi)',
+  padi:'🌾 Padi',
+  tikus:'🐀 Tikus',
+  ular:'🐍 Ular',
+  elang:'🦅 Elang'
+};
+var M4_KEY=['matahari','padi','tikus','ular','elang'];
+var M4_HINT=[
+  'Posisi 1 adalah sumber energi utama bagi seluruh ekosistem (bukan makhluk hidup).',
+  'Posisi 2 adalah produsen: organisme yang memanfaatkan energi cahaya untuk membuat makanan.',
+  'Posisi 3 adalah konsumen I: pemakan produsen (herbivora).',
+  'Posisi 4 adalah konsumen II: pemakan konsumen I.',
+  'Posisi 5 adalah konsumen puncak: pemakan konsumen II.'
+];
+var QS=[
+  {ref:'m1',title:'Kolam Sekolah Menjadi Keruh',
+   cs:'Di taman sekolah ada kolam ikan mas dengan tanaman air <i>Hydrilla</i>. Setelah hujan deras tiga hari berturut-turut, air kolam menjadi keruh kecokelatan. Seminggu kemudian, tanaman air di dasar kolam banyak yang layu dan ikan mas sering mengambang dekat permukaan seperti megap-megap.',
+   vis:'<div class="vflow"><div class="vb">Hari 0<br>Air jernih, tanaman segar, ikan aktif</div><span class="va">➜</span><div class="vb alert">Hari 1–3<br>Hujan deras, air menjadi keruh</div><span class="va">➜</span><div class="vb alert">Hari 10<br>Tanaman layu, ikan di permukaan</div></div>',
+   q:'Faktor abiotik manakah yang paling tepat sebagai penyebab awal perubahan pada komponen biotik di kolam tersebut?',a:1,
+   o:[
+    {t:'Ikan mas yang mengambang di dekat permukaan air.',fb:'Ikan mas adalah komponen biotik. Perilakunya merupakan akibat dari perubahan lingkungan, bukan faktor abiotik penyebabnya.'},
+    {t:'Kekeruhan air yang menurunkan intensitas cahaya yang masuk ke kolam.',fb:'Kekeruhan dan intensitas cahaya adalah faktor abiotik. Cahaya yang berkurang menurunkan fotosintesis tanaman air, sehingga oksigen terlarut menurun dan ikan naik ke permukaan untuk mendapat oksigen.'},
+    {t:'Layunya tanaman air <i>Hydrilla</i> di dasar kolam.',fb:'Tanaman air adalah komponen biotik (produsen). Layunya tanaman adalah dampak dari perubahan faktor abiotik, bukan penyebab awalnya.'},
+    {t:'Bakteri pengurai yang bertambah di dasar kolam.',fb:'Bakteri adalah komponen biotik. Pertambahannya lebih mungkin terjadi setelah tanaman mati, jadi bukan penyebab awal.'}
+   ]},
+  {ref:'m2',title:'Insektisida di Sawah',
+   cs:'Seorang petani menyemprotkan insektisida berlebihan di sawahnya. Populasi wereng (pemakan daun padi) turun tajam. Dua minggu kemudian ia melihat katak dan ular sawah makin jarang terlihat, padahal tidak ada yang memburu atau menyemprot mereka secara langsung.',
+   vis:'<div class="vflow"><div class="vb">🌾 Padi</div><span class="va">➜</span><div class="vb alert">🦗 Wereng<br>turun tajam</div><span class="va">➜</span><div class="vb">🐸 Katak<br>makin jarang</div><span class="va">➜</span><div class="vb">🐍 Ular<br>makin jarang</div></div>',
+   q:'Penjelasan ilmiah yang paling tepat untuk berkurangnya katak dan ular adalah ...',a:3,
+   o:[
+    {t:'Padi menjadi berlebihan sehingga mengusir katak dan ular.',fb:'Padi (produsen) tidak mengusir hewan. Perubahan justru bermula dari berkurangnya wereng, yaitu sumber makanan katak.'},
+    {t:'Bakteri pengurai punah sehingga katak dan ular ikut mati.',fb:'Tidak ada data bahwa pengurai punah. Pengurai menguraikan sisa organisme, bukan sumber makanan langsung katak dan ular.'},
+    {t:'Katak dan ular berubah peran menjadi produsen.',fb:'Peran organisme tidak berubah seperti itu. Produsen hanya organisme yang mampu membuat makanan sendiri.'},
+    {t:'Katak kehilangan makanannya (wereng), sehingga ular yang memakan katak juga kekurangan makanan.',fb:'Wereng adalah konsumen I, katak konsumen II, dan ular konsumen III. Turunnya konsumen I memutus pasokan energi ke tingkat di atasnya, sehingga populasi konsumen II dan III ikut turun.'}
+   ]},
+  {ref:'m3',title:'Kutu pada Anjing',
+   cs:'Seekor anjing peliharaan sering menggaruk badannya. Setelah diperiksa, pada bulunya ditemukan banyak kutu yang menghisap darahnya. Anjing menjadi kurus dan lemas, tetapi tidak mati. Kutu terus hidup dan berkembang biak di tubuh anjing.',
+   vis:'<table class="qt"><tr><th>Pihak</th><th>Keadaan</th></tr><tr><td>Kutu</td><td>Mendapat makanan dan tempat hidup</td></tr><tr><td>Anjing</td><td>Kehilangan darah, kurus, lemas</td></tr></table>',
+   q:'Pola interaksi yang paling tepat antara kutu dan anjing adalah ...',a:2,
+   o:[
+    {t:'Mutualisme',fb:'Pada mutualisme kedua pihak untung. Di sini anjing jelas dirugikan (kurus dan lemas).'},
+    {t:'Komensalisme',fb:'Pada komensalisme salah satu pihak tidak dirugikan. Anjing dirugikan karena kehilangan darah.'},
+    {t:'Parasitisme',fb:'Kutu (parasit) mendapat makanan dari anjing (inang), sedangkan inang dirugikan tetapi tidak langsung dibunuh. Pola ini bertanda (+/−) dengan hidup menumpang.'},
+    {t:'Predasi',fb:'Predator menangkap dan membunuh mangsa untuk dimakan. Kutu hidup menumpang dan anjing tidak langsung mati, jadi ini ciri parasitisme.'}
+   ]},
+  {ref:'m4',title:'Energi di Padang Rumput',
+   cs:'Di sebuah padang rumput, seluruh rumput menyimpan energi 50.000 kJ. Rantai makanannya: rumput, belalang, katak, ular. Anggap pada setiap perpindahan tingkat hanya 10% energi yang diteruskan ke tingkat berikutnya.',
+   vis:'<div class="vflow"><div class="vb">🌱 Rumput<br><b>50.000 kJ</b></div><span class="va">➜</span><div class="vb">🦗 Belalang<br>?</div><span class="va">➜</span><div class="vb">🐸 Katak<br>?</div><span class="va">➜</span><div class="vb alert">🐍 Ular<br>?</div></div>',
+   q:'Berapa perkiraan energi yang tersedia bagi ular (konsumen III)?',a:1,
+   o:[
+    {t:'5.000 kJ',fb:'5.000 kJ adalah energi pada belalang (10% × 50.000). Ular berada tiga tingkat di atas produsen, jadi perhitungan 10% dilakukan tiga kali.'},
+    {t:'50 kJ',fb:'Belalang = 10% × 50.000 = 5.000 kJ; katak = 10% × 5.000 = 500 kJ; ular = 10% × 500 = 50 kJ. Energi berkurang di tiap tingkat karena hilang sebagai panas dan dipakai untuk metabolisme.'},
+    {t:'500 kJ',fb:'500 kJ adalah energi pada katak (konsumen II). Ular masih butuh satu kali perhitungan 10% lagi.'},
+    {t:'5 kJ',fb:'5 kJ baru muncul bila ada satu tingkat lagi (konsumen IV). Rantai ini hanya memiliki tiga perpindahan energi, dari rumput sampai ular.'}
+   ]}
+];
+
+/* ================= STATE ================= */
+var S={
+  i:0,tujuan:false,
+  m1:{sel:null,seen:{},cls:{},fb:null},
+  m2:{sel:null,cls:{},fb:null},
+  m3:{info:'mut',sel:null,m:{},fb:null,wrong:0},
+  m4:{order:['ular','matahari','elang','padi','tikus'],sel:null,res:null,fb:null,ok:false,wrong:0},
+  l:[0,1,2,3].map(function(){return {tried:[],ok:false,last:null};}),
+  ref:{rate:{},note:''}
+};
+
+function cnt(o,fn){var n=0;Object.keys(o).forEach(function(k){if(fn(o[k]))n++;});return n;}
+function doneSub(id){
+  if(id==='m1')return cnt(S.m1.cls,function(c){return c.ok;})===M1_IT.length;
+  if(id==='m2')return cnt(S.m2.cls,function(c){return c.ok;})===M2_IT.length;
+  if(id==='m3')return Object.keys(S.m3.m).length===M3_C.length;
+  return S.m4.ok;
+}
+function refDone(){return Object.keys(S.ref.rate).length===SUB.length;}
+function units(){
+  var n=S.tujuan?1:0;
+  SUB.forEach(function(s){if(doneSub(s.id))n++;});
+  S.l.forEach(function(q){if(q.ok)n++;});
+  if(refDone())n++;
+  return n;
+}
+function cw(c){var n=0;Object.keys(c).forEach(function(k){n+=(c[k].bad?c[k].bad.length:0);});return n;}
+function wrongsSub(id){
+  var lw=function(q){return S.l[q].tried.length;};
+  if(id==='m1')return cw(S.m1.cls)+lw(0);
+  if(id==='m2')return cw(S.m2.cls)+lw(1);
+  if(id==='m3')return S.m3.wrong+lw(2);
+  return S.m4.wrong+lw(3)+lw(1);
+}
+function stat(c,t){return c===0?['Belum dimulai','s0']:(c>=t?['Selesai ✔','s2']:['Sedang berjalan','s1']);}
+
+/* ================= SLIDES ================= */
+var SL=[
+  {id:'cover',t:'',g:'',r:rCover},
+  {id:'menu',t:'Menu Pembelajaran',g:'Pilih satu kartu untuk mulai. Disarankan berurutan dari kartu 1 sampai 4; status progres tampil pada setiap kartu.',r:rMenu},
+  {id:'tujuan',t:'Tujuan Pembelajaran',g:'Baca capaian belajar, lalu ketuk kotak pada peta alur untuk langsung menuju submateri.',r:rTujuan},
+  {id:'m1',t:'Materi 1 dari 4 · Komponen Ekosistem',g:'Ketuk objek pada diagram untuk menjelajah, lalu klasifikasikan item di sebelah kanan. Pilih ulang jika belum tepat.',r:rM1},
+  {id:'m2',t:'Materi 2 dari 4 · Peran Organisme dalam Ekosistem',g:'Ketuk kotak pada rantai makanan untuk membaca perannya, lalu tentukan peran tiap organisme di sebelah kanan.',r:rM2},
+  {id:'m3',t:'Materi 3 dari 4 · Interaksi Antarorganisme',g:'Ketuk jenis interaksi untuk membaca ciri-cirinya. Untuk menjodohkan: ketuk satu konsep, lalu ketuk contoh yang sesuai.',r:rM3},
+  {id:'m4',t:'Materi 4 dari 4 · Aliran Energi dan Rantai Makanan',g:'Ketuk tingkat pada piramida energi. Lalu susun urutan aliran energi dengan tombol ▲ ▼ dan tekan “Periksa Urutan”.',r:rM4},
+  {id:'l1',t:'Latihan Soal 1 dari 4 · Studi Kasus',g:'Baca kasus, pilih satu jawaban. Penjelasan muncul seketika; jika belum tepat, tinjau materi lalu coba lagi.',r:function(){return rL(0);}},
+  {id:'l2',t:'Latihan Soal 2 dari 4 · Studi Kasus',g:'Analisis kasus dengan menelusuri rantai makanan. Setiap pilihan jawaban memiliki penjelasan.',r:function(){return rL(1);}},
+  {id:'l3',t:'Latihan Soal 3 dari 4 · Studi Kasus',g:'Tentukan pola interaksi berdasarkan siapa yang untung dan siapa yang dirugikan.',r:function(){return rL(2);}},
+  {id:'l4',t:'Latihan Soal 4 dari 4 · Studi Kasus',g:'Hitung perpindahan energi tingkat demi tingkat menggunakan aturan 10%.',r:function(){return rL(3);}},
+  {id:'ref',t:'Refleksi Pembelajaran',g:'Nilai pemahamanmu untuk tiap submateri, tulis catatan, lalu lihat rekomendasi materi yang perlu diulang.',r:rRef}
+];
+function idx(id){for(var i=0;i<SL.length;i++)if(SL[i].id===id)return i;return 0;}
+
+/* ================= RENDERERS ================= */
+function rCover(){
+  return '<div class="cv">'+
+   '<div class="txt"><div class="k">MATERI PEMBELAJARAN INTERAKTIF · RUANG MURID</div>'+
+   '<h1>Interaksi dan Komponen dalam Ekosistem</h1>'+
+   '<div class="chips"><span>Biologi</span><span>Fase E / Kelas X</span></div>'+
+   '<div class="dev">Materi Pokok: Ekosistem<br>Pengembang: <b>Mufriyatus Shofa</b></div>'+
+   '<button class="go" data-a="go" data-to="menu">▶ Mulai Pembelajaran</button></div>'+
+   '<div class="venn"><div class="vt">Apa saja yang menyusun sebuah ekosistem?</div>'+
+   '<div class="vc a">🌱🐸🍄<br>Komponen Biotik<br><small>makhluk hidup</small></div>'+
+   '<div class="vc b">☀️💧🪨<br>Komponen Abiotik<br><small>benda tak hidup</small></div>'+
+   '<div class="vm">Ekosistem</div></div></div>';
+}
+
+function rMenu(){
+  var m=SUB.filter(function(s){return doneSub(s.id);}).length;
+  var l=S.l.filter(function(q){return q.ok;}).length;
+  var r=Object.keys(S.ref.rate).length;
+  var nm=SUB.filter(function(s){return !doneSub(s.id);})[0];
+  var nl=0;for(var i=0;i<4;i++){if(!S.l[i].ok){nl=i;break;}}
+  var cards=[
+    {n:1,t:'Tujuan Pembelajaran',d:'Pelajari capaian belajar dan peta alur eksplorasi materi.',cur:S.tujuan?1:0,tot:1,go:'tujuan',col:'#0369a1',u:'bagian dibuka'},
+    {n:2,t:'Materi Lengkap',d:'4 submateri bertahap: komponen, peran, interaksi, dan aliran energi, masing-masing dengan interaksi langsung.',cur:m,tot:4,go:nm?nm.id:'m1',col:'#166534',u:'submateri selesai'},
+    {n:3,t:'Latihan Soal',d:'4 studi kasus untuk menerapkan konsep. Setiap jawaban langsung dibahas.',cur:l,tot:4,go:'l'+(nl+1),col:'#b45309',u:'soal tuntas'},
+    {n:4,t:'Refleksi Pembelajaran',d:'Nilai pemahamanmu, tulis catatan, dan dapatkan rekomendasi materi yang perlu diulang.',cur:r,tot:4,go:'ref',col:'#6d28d9',u:'submateri dinilai'}
+  ];
+  var h=cards.map(function(c){
+    var s=stat(c.cur,c.tot);
+    return '<button class="mcard" style="--c:'+c.col+'" data-a="go" data-to="'+c.go+'">'+
+     '<span class="no">'+c.n+'</span><span class="mt">'+c.t+'</span><span class="md">'+c.d+'</span>'+
+     '<span class="ms '+s[1]+'">'+s[0]+'</span>'+
+     '<span class="mb"><i style="width:'+(c.cur/c.tot*100)+'%"></i></span>'+
+     '<span class="mc">'+c.cur+'/'+c.tot+' '+c.u+'</span>'+
+     '<span class="mgo">Buka ▶</span></button>';
+  }).join('');
+  var next;
+  if(!S.tujuan)next='Mulailah dari kartu 1 (Tujuan Pembelajaran).';
+  else if(nm)next='Lanjutkan ke <b>Materi: '+nm.n+'</b>.';
+  else if(l<4)next='Materi selesai. Lanjutkan ke <b>Latihan Soal</b>.';
+  else if(r<4)next='Latihan selesai. Tutup dengan <b>Refleksi Pembelajaran</b>.';
+  else next='Semua bagian selesai. Kamu boleh membuka kembali submateri mana pun untuk mengulang.';
+  return '<div class="hd" style="margin-bottom:10px"><span>Selamat datang! Pilih bagian yang ingin kamu pelajari.</span></div>'+
+    '<div class="mgrid">'+h+'</div>'+
+    '<div class="fb info" style="margin-top:14px">💡 Langkah yang disarankan: '+next+'</div>';
+}
+
+function rTujuan(){
+  var ind=['Mengidentifikasi komponen biotik dan abiotik beserta perannya dalam ekosistem.','Mengklasifikasikan organisme berdasarkan perannya: produsen, konsumen, dan pengurai.','Menganalisis jenis interaksi antarorganisme: mutualisme, komensalisme, parasitisme, predasi, dan kompetisi.','Menjelaskan aliran energi pada rantai makanan.'];
+  var nodes=SUB.map(function(s,i){return {id:s.id,l:i+1,n:s.n,d:doneSub(s.id)};});
+  nodes.push({id:'l1',l:5,n:'Latihan Soal',d:S.l.every(function(q){return q.ok;})});
+  nodes.push({id:'ref',l:6,n:'Refleksi',d:refDone()});
+  var flow=nodes.map(function(n){
+    return '<button class="fn '+(n.d?'dn':'')+'" data-a="go" data-to="'+n.id+'"><b>'+(n.d?'✔':n.l)+'</b>'+n.n+'</button>';
+  }).join('<span class="arr">➜</span>');
+  return '<div class="cols" style="height:auto;margin-bottom:14px">'+
+    '<div class="card" style="flex:1.2"><h3>🎯 Capaian Pembelajaran</h3><p>Murid dapat <b>memahami interaksi dan komponen dalam ekosistem</b>.</p>'+
+    '<p style="margin-top:8px"><b>Setelah belajar, kamu mampu:</b></p><ul>'+ind.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div>'+
+    '<div class="card" style="flex:1"><h3>🧭 Cara Belajar</h3><ul>'+
+    '<li><b>Baca</b> penjelasan ringkas pada tiap submateri.</li>'+
+    '<li><b>Coba</b> interaksi: ketuk objek, klasifikasi, jodohkan, dan urutkan.</li>'+
+    '<li><b>Perbaiki</b>: jika jawabanmu belum tepat, baca penjelasan dan tombol rekomendasi, lalu coba lagi.</li>'+
+    '<li><b>Refleksi</b>: nilai dirimu dan ulangi bagian yang perlu.</li></ul>'+
+    '<p style="margin-top:8px;color:#475569;font-size:15px">Tidak ada skor kompetisi. Fokusnya adalah memahami.</p></div></div>'+
+    '<div class="hd" style="margin-bottom:8px"><span>🗺️ Peta Alur Eksplorasi (ketuk kotak untuk membuka)</span></div>'+
+    '<div class="flow">'+flow+'</div>';
+}
+
+function rM1(){
+  var st=S.m1;
+  var chips=M1_OBJ.map(function(o){
+    return '<button class="chip '+(st.sel===o.id?'sel':'')+'" style="left:'+o.x+'px;top:'+o.y+'px" data-a="m1obj" data-id="'+o.id+'"><b>'+o.e+'</b>'+o.n+(st.seen[o.id]?'<i class="tick">✔</i>':'')+'</button>';
+  }).join('');
+  var o=M1_OBJ.filter(function(x){return x.id===st.sel;})[0];
+  var info=o?'<div class="info"><div class="ih"><b>'+o.n+'</b><span class="tag '+o.k+'">'+(o.k==='biotik'?'Komponen Biotik':'Komponen Abiotik')+'</span></div>'+o.d+'</div>':
+    '<div class="info idle">👆 Ketuk salah satu objek pada diagram untuk melihat jenis komponen dan perannya.</div>';
+  var seen=Object.keys(st.seen).length;
+  var rows=M1_IT.map(function(it,k){
+    var c=st.cls[k]||{};
+    var b=function(v,lab){
+      var cl='opt';
+      if(c.ok&&it.a===v)cl+=' good';else if((c.bad||[]).indexOf(v)>=0)cl+=' bad';
+      return '<button class="'+cl+'" data-a="m1cls" data-k="'+k+'" data-v="'+v+'" '+(c.ok?'disabled':'')+'>'+lab+'</button>';
+    };
+    return '<div class="row '+(c.ok?'solved':'')+'"><span class="nm">'+(c.ok?'✔ ':'')+it.t+'</span>'+b('biotik','Biotik')+b('abiotik','Abiotik')+'</div>';
+  }).join('');
+  var n=cnt(st.cls,function(c){return c.ok;});
+  var fb;
+  if(st.fb){
+    fb='<div class="fb '+st.fb.t+'"><b>'+(st.fb.t==='ok'?'✔ Tepat!':'✖ Belum tepat.')+'</b> <u>'+M1_IT[st.fb.k].t+'</u>: '+st.fb.txt+
+      (st.fb.ref?'<br><button class="mini" data-a="m1obj" data-id="'+st.fb.ref+'">📘 Tinjau objek terkait di diagram</button>':'')+'</div>';
+  }else fb='<div class="fb info">Pilih <b>Biotik</b> atau <b>Abiotik</b> untuk setiap item. Penjelasan muncul seketika.</div>';
+  return '<div class="cols">'+
+   '<div class="col" style="width:600px">'+
+    '<div class="card" style="padding:10px 14px"><b>Ekosistem</b> adalah hubungan timbal balik antara <b>komponen biotik</b> (makhluk hidup) dan <b>komponen abiotik</b> (benda tak hidup) di suatu lingkungan. Tingkat organisasi: individu ➜ populasi ➜ komunitas ➜ ekosistem.</div>'+
+    '<div class="hd"><span>Diagram Ekosistem Kolam & Padang Rumput</span><small>Dijelajahi: '+seen+'/8</small></div>'+
+    '<div class="scene"><div class="sunc"></div><div class="pond"></div>'+chips+'</div>'+info+'</div>'+
+   '<div class="col" style="flex:1">'+
+    '<div class="hd"><span>Klasifikasi: Biotik atau Abiotik?</span><small>'+n+'/'+M1_IT.length+' benar'+(n===M1_IT.length?' · Selesai ✔':'')+'</small></div>'+
+    '<div class="col" style="gap:7px">'+rows+'</div>'+fb+'</div></div>';
+}
+
+function rM2(){
+  var st=S.m2;
+  var nodes=M2_NODE.map(function(n){
+    return '<button class="cn '+(st.sel===n.id?'sel':'')+'" data-a="m2node" data-id="'+n.id+'"><b>'+n.e+'</b>'+n.n+'<small>'+n.r+'</small></button>';
+  }).join('<span class="ca">➜</span>');
+  var info=st.sel?'<div class="info">'+ROLEDEF[st.sel]+'</div>':'<div class="info idle">👆 Ketuk salah satu kotak pada rantai makanan untuk membaca definisi perannya.</div>';
+  var rows=M2_IT.map(function(it,k){
+    var c=st.cls[k]||{};
+    var bt=ROLE.map(function(r){
+      var cl='opt';
+      if(c.ok&&it.a===r.k)cl+=' good';else if((c.bad||[]).indexOf(r.k)>=0)cl+=' bad';
+      return '<button class="'+cl+'" style="min-width:76px" data-a="m2cls" data-k="'+k+'" data-v="'+r.k+'" '+(c.ok?'disabled':'')+'>'+r.l+'</button>';
+    }).join('');
+    return '<div class="row '+(c.ok?'solved':'')+'"><span class="nm" style="max-width:190px">'+(c.ok?'✔ ':'')+it.t+'<small>'+it.c+'</small></span>'+bt+'</div>';
+  }).join('');
+  var n=cnt(st.cls,function(c){return c.ok;});
+  var fb;
+  if(st.fb){
+    fb='<div class="fb '+st.fb.t+'"><b>'+(st.fb.t==='ok'?'✔ Tepat!':'✖ Belum tepat.')+'</b> <u>'+M2_IT[st.fb.k].t+'</u>: '+st.fb.txt+
+      (st.fb.t==='no'?'<br><button class="mini" data-a="m2node" data-id="'+st.fb.ref+'">📘 Tinjau definisi peran terkait</button>':'')+'</div>';
+  }else fb='<div class="fb info">Rantai makanan sawah: <b>Padi ➜ Wereng ➜ Katak ➜ Ular</b>, dan jamur menguraikan sisa semuanya. Tentukan peran tiap organisme.</div>';
+  return '<div class="cols">'+
+   '<div class="col" style="width:520px">'+
+    '<div class="hd"><span>Rantai Makanan Padang Rumput</span><small>ketuk kotak</small></div>'+
+    '<div class="card" style="padding:12px"><div class="chain">'+nodes+'</div>'+
+    '<button class="pen '+(st.sel==='pen'?'sel':'')+'" data-a="m2node" data-id="pen">🍄 Pengurai: jamur dan bakteri (menguraikan sisa semua tingkat) · <small>ketuk</small></button></div>'+
+    info+
+    '<div class="card" style="padding:10px 14px;font-size:15.5px">Panah menunjukkan arah perpindahan makanan dan energi: dari yang <b>dimakan</b> menuju yang <b>memakan</b>.</div></div>'+
+   '<div class="col" style="flex:1">'+
+    '<div class="hd"><span>Klasifikasi: Apa peran organisme ini?</span><small>'+n+'/'+M2_IT.length+' benar'+(n===M2_IT.length?' · Selesai ✔':'')+'</small></div>'+
+    '<div class="col" style="gap:7px">'+rows+'</div>'+fb+'</div></div>';
+}
+
+function c3(id){return M3_C.filter(function(c){return c.id===id;})[0];}
+function effCls(e){return e==='+'?'p':(e==='-'?'n':'z');}
+function effWord(e){return e==='+'?'untung':(e==='-'?'dirugikan':'tidak terpengaruh');}
+function effSym(e){return e==='-'?'−':e;}
+function rM3(){
+  var st=S.m3;
+  var chs=M3_C.map(function(c){return '<button class="cs '+(st.info===c.id?'sel':'')+'" data-a="m3info" data-id="'+c.id+'">'+c.n+'</button>';}).join('');
+  var c=c3(st.info);
+  var det='<div class="card"><h3>'+c.n+'</h3><div class="effs">'+
+    [0,1].map(function(i){return '<div class="ef"><span class="eff '+effCls(c.e[i])+'">'+effSym(c.e[i])+'</span><span>'+c.who[i]+'<br>'+effWord(c.e[i])+'</span></div>';}).join('')+
+    '</div><p>'+c.def+'</p><p style="color:#475569;font-size:15.5px">'+c.ex+'</p></div>';
+  var left=M3_C.map(function(x){
+    var m=st.m[x.id];
+    return '<button class="mt3 '+(m?'matched':'')+' '+(st.sel===x.id?'sel':'')+'" data-a="m3c" data-id="'+x.id+'" '+(m?'disabled':'')+'>'+(m?'✔ ':'')+x.n+'</button>';
+  }).join('');
+  var right=M3_E.map(function(e){
+    var m=st.m[e.c];
+    return '<button class="ex '+(m?'matched':'')+'" data-a="m3e" data-id="'+e.id+'" '+(m?'disabled':'')+'>'+e.t+(m?'<small>✔ = '+c3(e.c).n+'</small>':'')+'</button>';
+  }).join('');
+  var fb;
+  if(st.fb){
+    var lab=st.fb.t==='ok'?'✔ Cocok!':(st.fb.t==='no'?'✖ Belum cocok.':'ℹ️');
+    fb='<div class="fb '+st.fb.t+'"><b>'+lab+'</b> '+st.fb.txt+(st.fb.ref?'<br><button class="mini" data-a="m3info" data-id="'+st.fb.ref+'">📘 Tinjau konsep '+c3(st.fb.ref).n+'</button>':'')+'</div>';
+  }else fb='<div class="fb info">Langkah: (1) ketuk satu konsep di kiri, (2) ketuk contoh yang sesuai di kanan.</div>';
+  var n=Object.keys(st.m).length;
+  return '<div class="cols">'+
+   '<div class="col" style="width:500px">'+
+    '<div class="hd"><span>Jenis Interaksi (ketuk untuk membaca)</span></div>'+
+    '<div class="chs">'+chs+'</div>'+det+
+    '<div class="fb info" style="font-size:15.5px">⚠️ <b>Predasi vs parasitisme:</b> predator langsung membunuh mangsa, sedangkan parasit hidup menumpang dan biasanya tidak langsung membunuh inang.</div></div>'+
+   '<div class="col" style="flex:1">'+
+    '<div class="hd"><span>Jodohkan Konsep dengan Contoh</span><small>'+n+'/5 cocok'+(n===5?' · Selesai ✔':'')+'</small></div>'+
+    '<div class="cols" style="height:auto;gap:12px"><div class="m3c" style="width:190px">'+left+'</div><div class="m3e" style="flex:1">'+right+'</div></div>'+fb+'</div></div>';
+}
+
+function rM4(){
+  var st=S.m4;
+  var lv=PYR.map(function(p){
+    return '<button class="pyr '+(st.sel===p.id?'sel':'')+'" style="width:'+p.w+'px;background:'+p.c+'" data-a="m4lv" data-id="'+p.id+'"><b>'+p.n+'</b><small>'+p.e+'</small></button>';
+  }).join('');
+  var p=PYR.filter(function(x){return x.id===st.sel;})[0];
+  var info=p?'<div class="info"><div class="ih"><b>'+p.n+'</b> · energi ≈ <b>'+p.kj+' kJ</b> ('+p.pct+')</div>'+p.t+'</div>':
+    '<div class="info idle">👆 Ketuk tingkat pada piramida untuk melihat besar energinya (anggap produsen = 10.000 kJ).</div>';
+  var rows=st.order.map(function(k,i){
+    var cl='';
+    if(st.res)cl=st.res[i]?'good':'bad';
+    return '<div class="ord '+cl+'"><span class="no">'+(i+1)+'</span><span class="lb">'+M4_ITEMS[k]+(st.res?(st.res[i]?' ✔':' ✖'):'')+'</span>'+
+      '<button class="mv" data-a="m4up" data-i="'+i+'" '+((i===0||st.ok)?'disabled':'')+' aria-label="Naikkan">▲</button>'+
+      '<button class="mv" data-a="m4dn" data-i="'+i+'" '+((i===4||st.ok)?'disabled':'')+' aria-label="Turunkan">▼</button></div>';
+  }).join('');
+  var fb;
+  if(st.fb)fb='<div class="fb '+st.fb.t+'"><b>'+(st.fb.t==='ok'?'✔ Urutan benar!':'✖ Belum tepat.')+'</b> '+st.fb.txt+'</div>';
+  else fb='<div class="fb info">Susun dari <b>sumber energi</b> (posisi 1) hingga <b>konsumen puncak</b> (posisi 5), lalu tekan Periksa Urutan.</div>';
+  return '<div class="cols">'+
+   '<div class="col" style="width:560px">'+
+    '<div class="card" style="padding:10px 14px;font-size:16px"><ul>'+
+    '<li>Energi masuk dari <b>matahari</b>, ditangkap <b>produsen</b>, lalu mengalir <b>satu arah</b> ke konsumen.</li>'+
+    '<li>Hanya ±<b>10%</b> energi diteruskan ke tingkat berikutnya; sisanya hilang sebagai panas dan dipakai untuk metabolisme.</li>'+
+    '<li>Panah rantai makanan menunjuk ke arah <b>pemakan</b>.</li></ul></div>'+
+    '<div class="hd"><span>Piramida Energi</span><small>ketuk tingkat</small></div>'+
+    '<div>'+lv+'</div>'+info+'</div>'+
+   '<div class="col" style="flex:1">'+
+    '<div class="hd"><span>Urutkan Aliran Energi</span><small>'+(st.ok?'Selesai ✔':'gunakan ▲ ▼')+'</small></div>'+
+    '<div class="col" style="gap:6px">'+rows+'</div>'+
+    '<button class="btn primary" data-a="m4chk" '+(st.ok?'disabled':'')+'>✔ Periksa Urutan</button>'+fb+'</div></div>';
+}
+
+function rL(q){
+  var Q=QS[q],s=S.l[q];
+  var opts=Q.o.map(function(o,i){
+    var tried=s.tried.indexOf(i)>=0,good=s.ok&&i===Q.a;
+    return '<button class="qo '+(good?'good':'')+' '+(tried?'bad':'')+' '+(s.last===i?'last':'')+'" data-a="lq" data-q="'+q+'" data-i="'+i+'"><b>'+'ABCD'.charAt(i)+'</b><span>'+o.t+'</span></button>';
+  }).join('');
+  var fb;
+  if(s.last===null){
+    fb='<div class="fb info">Pilih satu jawaban. Penjelasan akan muncul seketika.</div>';
+  }else{
+    var o=Q.o[s.last];
+    if(s.last===Q.a)fb='<div class="fb ok"><b>✔ Tepat!</b> '+o.fb+'</div>';
+    else if(s.ok)fb='<div class="fb info"><b>ℹ️ Penjelasan pilihan lain:</b> '+o.fb+'</div>';
+    else fb='<div class="fb no"><b>✖ Belum tepat.</b> '+o.fb+'<br>Tinjau materinya, lalu pilih jawaban lain.<br><button class="mini" data-a="go" data-to="'+Q.ref+'">📘 Tinjau ulang: '+subName(Q.ref)+'</button></div>';
+  }
+  return '<div class="cols">'+
+   '<div class="col" style="width:520px"><div class="hd"><span>Studi Kasus: '+Q.title+'</span></div>'+
+   '<div class="card"><p>'+Q.cs+'</p>'+Q.vis+'</div>'+
+   '<div class="fb info" style="font-size:15px">Soal ini menguji: '+subName(Q.ref)+'. '+(s.ok?'<b>Soal sudah tuntas ✔</b>':'')+'</div></div>'+
+   '<div class="col" style="flex:1"><div class="hd"><span>'+Q.q+'</span></div>'+
+   '<div class="col" style="gap:8px">'+opts+'</div>'+fb+'</div></div>';
+}
+
+function rRef(){
+  var r=S.ref.rate;
+  var rows=SUB.map(function(s,i){
+    return '<div class="rr"><span class="nm">'+(i+1)+'. '+s.n+'</span>'+
+     '<button class="rt p '+(r[s.id]==='paham'?'on':'')+'" data-a="rate" data-id="'+s.id+'" data-v="paham">'+(r[s.id]==='paham'?'✔ ':'')+'Sudah Paham</button>'+
+     '<button class="rt u '+(r[s.id]==='ulang'?'on':'')+'" data-a="rate" data-id="'+s.id+'" data-v="ulang">'+(r[s.id]==='ulang'?'↻ ':'')+'Perlu Diulang</button></div>';
+  }).join('');
+  var items=[];
+  SUB.forEach(function(s){
+    var w=wrongsSub(s.id);
+    if(r[s.id]==='ulang')items.push({id:s.id,why:'Kamu menandai “Perlu Diulang”.'+(w?' Ada '+w+' jawaban yang sempat keliru pada bagian ini.':'')});
+    else if(r[s.id]==='paham'&&w>=2)items.push({id:s.id,why:'Kamu merasa paham, tetapi ada '+w+' jawaban yang sempat keliru. Meninjau sebentar akan memperkuat pemahaman.'});
+    else if(!doneSub(s.id))items.push({id:s.id,why:'Interaksi pada submateri ini belum diselesaikan.'});
+  });
+  var rated=Object.keys(r).length;
+  var rk='';
+  if(rated<SUB.length)rk+='<div class="fb info" style="font-size:15px">Nilai keempat submateri agar rekomendasi lengkap ('+rated+'/4).</div>';
+  if(items.length){
+    rk+=items.map(function(it){
+      return '<div class="it"><b>📘 '+subName(it.id)+'</b><br>'+it.why+'<br><button class="btn ghost" data-a="go" data-to="'+it.id+'">Ulangi submateri ini ▶</button></div>';
+    }).join('');
+  }else if(rated===SUB.length){
+    rk+='<div class="fb ok"><b>🎉 Bagus!</b> Kamu merasa paham pada semua submateri dan jawabanmu sudah kuat. Kamu boleh kembali ke menu atau membuka materi mana pun untuk menyegarkan ingatan.<br><button class="mini" data-a="go" data-to="menu">☰ Kembali ke Menu Utama</button></div>';
+  }
+  return '<div class="cols">'+
+   '<div class="col" style="width:720px">'+
+    '<div class="hd"><span>1. Penilaian Pemahaman Diri</span><small>'+rated+'/4 dinilai'+(rated===4?' · Selesai ✔':'')+'</small></div>'+
+    '<div class="col" style="gap:8px">'+rows+'</div>'+
+    '<div class="hd" style="margin-top:6px"><span>2. Catatan Singkat</span></div>'+
+    '<textarea id="note" maxlength="300" placeholder="Tulis hal yang sudah kamu pahami, yang masih membingungkan, atau pertanyaan untuk gurumu."></textarea></div>'+
+   '<div class="col" style="flex:1"><div class="hd"><span>3. Rekomendasi Untukmu</span></div><div class="rk">'+rk+'</div></div></div>';
+}
+
+/* ================= ACTIONS ================= */
+var A={
+  go:function(d){var i=idx(d.to);S.i=i;render();},
+  m1obj:function(d){S.m1.sel=d.id;S.m1.seen[d.id]=true;render();},
+  m1cls:function(d){
+    var k=+d.k,it=M1_IT[k];
+    var c=S.m1.cls[k]=S.m1.cls[k]||{bad:[]};
+    if(c.ok)return;
+    if(d.v===it.a){c.ok=true;S.m1.fb={t:'ok',k:k,txt:it.why};}
+    else{if(c.bad.indexOf(d.v)<0)c.bad.push(d.v);S.m1.fb={t:'no',k:k,txt:it.hint,ref:it.ref};}
+    render();
+  },
+  m2node:function(d){S.m2.sel=d.id;render();},
+  m2cls:function(d){
+    var k=+d.k,it=M2_IT[k];
+    var c=S.m2.cls[k]=S.m2.cls[k]||{bad:[]};
+    if(c.ok)return;
+    if(d.v===it.a){c.ok=true;S.m2.fb={t:'ok',k:k,txt:it.why};}
+    else{if(c.bad.indexOf(d.v)<0)c.bad.push(d.v);S.m2.fb={t:'no',k:k,txt:it.hint,ref:d.v};}
+    render();
+  },
+  m3info:function(d){S.m3.info=d.id;render();},
+  m3c:function(d){
+    S.m3.sel=(S.m3.sel===d.id)?null:d.id;
+    S.m3.info=d.id;
+    S.m3.fb=S.m3.sel?{t:'info',txt:'Konsep <b>'+c3(d.id).n+'</b> dipilih. Sekarang ketuk contoh yang paling sesuai di kanan.'}:null;
+    render();
+  },
+  m3e:function(d){
+    var st=S.m3,e=M3_E.filter(function(x){return x.id===d.id;})[0];
+    if(!st.sel){st.fb={t:'info',txt:'Pilih dahulu satu konsep di kolom kiri, lalu ketuk contoh yang sesuai.'};render();return;}
+    var c=c3(st.sel);
+    if(e.c===st.sel){st.m[st.sel]=true;st.fb={t:'ok',txt:'<b>'+c.n+'</b> sesuai. '+e.why};st.sel=null;}
+    else{
+      var tc=c3(e.c);st.wrong++;
+      st.fb={t:'no',txt:'<b>'+c.n+'</b> '+c.rule+'. Contoh tadi justru <b>'+tc.n+'</b>: '+e.why,ref:c.id};
+      st.sel=null;
+    }
+    render();
+  },
+  m4lv:function(d){S.m4.sel=d.id;render();},
+  m4up:function(d){mv(+d.i,-1);},
+  m4dn:function(d){mv(+d.i,1);},
+  m4chk:function(){
+    var st=S.m4;
+    var res=st.order.map(function(k,i){return k===M4_KEY[i];});
+    st.res=res;
+    var good=res.filter(Boolean).length;
+    if(good===5){
+      st.ok=true;
+      st.fb={t:'ok',txt:'Matahari ➜ Padi ➜ Tikus ➜ Ular ➜ Elang. Energi mengalir satu arah dan berkurang ±90% pada tiap perpindahan, karena sebagian hilang sebagai panas dan dipakai untuk metabolisme. Panah menunjuk ke organisme yang memakan.'};
+    }else{
+      st.wrong++;
+      var first=res.indexOf(false);
+      st.fb={t:'no',txt:good+' dari 5 posisi sudah tepat. Petunjuk: '+M4_HINT[first]};
+    }
+    render();
+  },
+  lq:function(d){
+    var q=+d.q,i=+d.i,s=S.l[q],Q=QS[q];
+    s.last=i;
+    if(i===Q.a)s.ok=true;
+    else if(!s.ok&&s.tried.indexOf(i)<0)s.tried.push(i);
+    render();
+  },
+  rate:function(d){S.ref.rate[d.id]=d.v;render();}
+};
+function mv(i,dir){
+  var st=S.m4,j=i+dir;
+  if(st.ok||j<0||j>4)return;
+  var t=st.order[i];st.order[i]=st.order[j];st.order[j]=t;
+  st.res=null;st.fb=null;
+  render();
+}
+
+/* ================= CORE ================= */
+function render(){
+  var sl=SL[S.i];
+  if(sl.id==='tujuan')S.tujuan=true;
+  stage.className=(sl.id==='cover')?'cover':'';
+  main.innerHTML=sl.r();
+  main.scrollTop=0;
+  var ta=$('note');
+  if(ta){ta.value=S.ref.note;ta.addEventListener('input',function(){S.ref.note=ta.value;});}
+  $('ttl').textContent=sl.t;
+  var p=Math.round(units()/10*100);
+  $('pct').textContent='Progres '+p+'%';
+  $('barfill').style.width=p+'%';
+  $('bk').disabled=S.i<=0;
+  $('nx').disabled=S.i>=SL.length-1;
+  $('guide').innerHTML='<b>Panduan:</b> '+sl.g;
+}
+function fit(){
+  var w=window.innerWidth||document.documentElement.clientWidth||1280;
+  var h=window.innerHeight||document.documentElement.clientHeight||720;
+  var s=Math.min(w/1280,h/720);
+  stage.style.transform='translate(-50%,-50%) scale('+s+')';
+}
+document.addEventListener('click',function(e){
+  var b=e.target.closest?e.target.closest('[data-a]'):null;
+  if(!b||b.disabled)return;
+  var f=A[b.getAttribute('data-a')];
+  if(f)f(b.dataset);
+});
+$('bk').addEventListener('click',function(){if(S.i>0){S.i--;render();}});
+$('nx').addEventListener('click',function(){if(S.i<SL.length-1){S.i++;render();}});
+document.addEventListener('keydown',function(e){
+  if(e.target&&e.target.tagName==='TEXTAREA')return;
+  if(e.key==='ArrowRight'&&S.i>0&&S.i<SL.length-1){S.i++;render();}
+  else if(e.key==='ArrowLeft'&&S.i>0){S.i--;render();}
+});
+window.addEventListener('resize',fit);
+window.addEventListener('orientationchange',fit);
+fit();
+render();
+})();
+</script>
+</body>
+</html>
